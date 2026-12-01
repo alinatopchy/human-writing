@@ -20,16 +20,25 @@ Three things set it apart from similar skills:
 | `references/signs-en.md` | English checklist: content, vocabulary and grammar, formatting, chatbot residue, citations, and what is not a sign |
 | `references/signs-ru.md` | Russian checklist: пафос, слова-маркеры, канцелярит, кальки, оформление, концовки, ритм, и что признаком не является |
 | `scripts/check_text.py` | Scanner for both languages; Python 3 standard library only |
+| `scripts/test_check_text.py` | Unit tests for the scanner |
+| `.claude-plugin/` | Manifests that let Claude Code install the repository as a plugin |
 
 ## Installation
 
-**Claude Code.** Clone the repository into your skills folder:
+**Claude Code, as a plugin.** In a Claude Code session:
+
+```text
+/plugin marketplace add alinatopchy/human-writing
+/plugin install human-writing@human-writing
+```
+
+**Claude Code, as a plain skill.** Clone the repository into your skills folder and start a new session:
 
 ```bash
 git clone https://github.com/alinatopchy/human-writing.git ~/.claude/skills/human-writing
 ```
 
-Start a new session. The skill is picked up whenever a task involves writing a document; you can also call it with `/human-writing`.
+Either way the skill is picked up whenever a task involves writing a document; you can also call it with `/human-writing`.
 
 **Claude.ai and Claude Desktop.** Download the repository as a ZIP (Code → Download ZIP) and upload it as a skill in Settings. The ZIP must contain `SKILL.md` at the top level, which this repository does.
 
@@ -57,7 +66,13 @@ Several files can be given at once. Text that is not in a file yet can be piped 
 pbpaste | python3 scripts/check_text.py -
 ```
 
-It reads `.md`, `.txt`, `.docx`, `.odt` and `.html` anywhere; `.doc` and `.rtf` only on macOS, where it uses the system `textutil`. It tells Russian from English by the share of Cyrillic letters and reports pattern hits by category with line numbers and context, typography notes (Title Case headings, mixed quotes, too many em dashes, a hyphen used as a dash in Russian, bold density, emoji in headings) and a note on sentence rhythm when the lengths are suspiciously even.
+It reads `.md`, `.txt`, `.docx`, `.odt` and `.html` anywhere; `.doc` and `.rtf` only on macOS, where it uses the system `textutil`. It tells Russian from English by the share of Cyrillic letters and reports pattern hits by category with line numbers and context, typography notes (Title Case headings, mixed quotes, too many em dashes, a hyphen used as a dash in Russian, bold density, emoji in headings), a note on sentence rhythm when the lengths are suspiciously even, and runs of three or more sentences that open with the same word.
+
+The scanner has unit tests:
+
+```bash
+python3 -I scripts/test_check_text.py
+```
 
 The scanner finds words, not problems. A single "however" or a dash that Russian grammar requires is fine. Every hit needs a human (or an agent reading in context) to decide.
 
@@ -65,6 +80,7 @@ The scanner finds words, not problems. A single "however" or a dash that Russian
 
 English, from `references/signs-en.md`:
 
+- Staging instead of stating: one-line closers ("Let that sink in."), run-ups before the point ("Here's the thing", "Let's dive in"), sayings that sound deep ("At its core"), arguing with an objection nobody raised ("I'm not saying…", "To be clear").
 - Inflated significance: "serves as a testament", "pivotal role", "underscores its importance", "evolving landscape".
 - Vague connection and weasel attribution: "associated with", "experts argue", "industry reports".
 - Commentary tails: a sentence that ends with ", highlighting the importance of…".
@@ -75,6 +91,7 @@ English, from `references/signs-en.md`:
 
 Russian, from `references/signs-ru.md`:
 
+- Постановка вместо сути: концовки-удары («Вдумайтесь.», «И это главное.»), разгон перед мыслью («Дело в том, что…», «Скажу честно»), псевдоглубина («По сути, вопрос в том…»), спор с воображаемым оппонентом («Я не говорю, что…»).
 - Пафос и значимость: «играет ключевую роль», «является неотъемлемой частью», «подчёркивает важность», «в современном мире», «трудно переоценить».
 - Слова-маркеры: «стоит отметить», «важно отметить», «кроме того» opening every paragraph, «данный», «в рамках», «комплексный подход».
 - Канцелярит: «осуществлять», «представлять собой», «в целях реализации», chains of verbal nouns («осуществление контроля за выполнением»).
@@ -83,16 +100,17 @@ Russian, from `references/signs-ru.md`:
 - Оформление: Title Case in Russian headings, «ёлочки» mixed with straight quotes, dashes where a comma belongs, a hyphen in place of a dash.
 - Концовки: «В заключение», «Подводя итог», «Таким образом, можно сделать вывод», a final paragraph that restates the text.
 
-Both checklists end with a section on what is not a sign: correct grammar, formal register, plain prose and transition words in moderation.
+Each sign carries a strength mark: a staged run-up or a repeating closer justifies a change on one sighting; a lone qualifier or passive sentence only in company with other signs. Both checklists end with a section on what is not a sign: correct grammar, formal register, plain prose and transition words in moderation.
 
 ## Limits
 
 The skill makes text clearer and more specific. It does not guarantee that a text will pass as human-written or get through AI detectors, and it should not be presented as doing so.
 
-## Related
+## Sources and related work
 
-- [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), the field guide maintained by Wikipedia editors. The English checklist is based on it.
-- [blader/humanizer](https://github.com/blader/humanizer), a skill built on the same guide. It rewrites existing English text and documents 26 patterns in depth. Human writing was written independently; the two overlap on the English patterns and differ in scope: Russian, a scanner, and a workflow that starts before the first draft.
+- [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), the field guide maintained by Wikipedia editors. The English checklist is condensed from it.
+- [blader/humanizer](https://github.com/blader/humanizer), MIT, a skill built on the same guide that rewrites existing English text and documents 26 patterns in depth. The first version of human-writing was written without it; version 2 added the staging patterns (closers, run-ups, sayings, arguing with no one) and a few others following humanizer's list, in our own words and with our own examples. The two differ in scope: Russian, a scanner, and a workflow that starts before the first draft.
+- The Russian checklist also draws on articles from vc.ru and Т—Ж listed at the top of `references/signs-ru.md`.
 
 ## License
 
