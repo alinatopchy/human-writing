@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "human-writing",
+  "owner": {
+    "name": "Alina Topchy",
+    "url": "https://github.com/alinatopchy"
+  },
+  "description": "Install human-writing as a Claude Code plugin.",
+  "plugins": [
+    {
+      "name": "human-writing",
+      "source": "./",
+      "description": "Write or edit documents in English and Russian without signs of AI text.",
+      "license": "MIT",
+      "keywords": ["writing", "editing", "russian", "english", "prose", "style"]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "human-writing",
+  "description": "Write or edit documents in English and Russian without signs of AI text.",
+  "version": "2.0.0",
+  "author": {
+    "name": "Alina Topchy",
+    "url": "https://github.com/alinatopchy"
+  },
+  "homepage": "https://github.com/alinatopchy/human-writing",
+  "repository": "https://github.com/alinatopchy/human-writing",
+  "license": "MIT",
+  "keywords": ["writing", "editing", "russian", "english", "prose", "style"],
+  "skills": ["./"]
+}
