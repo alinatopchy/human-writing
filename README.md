@@ -114,4 +114,4 @@ The skill makes text clearer and more specific. It does not guarantee that a tex
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See `LICENSE`. The plugin icon uses the "writing" glyph from [Tabler Icons](https://github.com/tabler/tabler-icons), MIT License, Copyright (c) 2020-2026 Paweł Kuna.
