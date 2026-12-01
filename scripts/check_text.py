@@ -109,6 +109,44 @@ PATTERNS = {
         r"\bfuture outlook\b",
         r"\bdespite (its|these|the)\b[^.]{0,80}\bchallenges\b",
     ],
+    "EN: staging": [
+        # one-line closers that restate the point
+        r"\blet that sink in\b",
+        r"\bread that again\b",
+        r"\bthat('s| is) the (real |whole )?(win|point|case|lesson)\b",
+        r"\bthat distinction matters\b",
+        r"\bthe message (was|is) clear\b",
+        r"\b(this|that|it) (shows|is) (the importance of|a lesson in)\b",
+        # staged run-up before the point
+        r"\blet'?s (dive|dig|jump) in\b",
+        r"\blet'?s (break this down|explore|get into|be honest|be real)\b",
+        r"\bhere'?s (the thing|the deal|the catch|what you need to know)\b",
+        r"\bthe thing is\b",
+        r"\bwithout further ado\b",
+        r"\breal talk\b",
+        r"(^|[.!?]\s+)(honestly|look)\?",
+        r"\bthe (hard|tricky|interesting|important|new|best|real) part is\b",
+        r"\bthe part (that matters|people miss|people (drop|forget|skip)|worth \w+)\b",
+        # sayings that sound deep
+        r"\bat its core\b",
+        r"\bthe real question is\b",
+        r"\bwhat really matters\b",
+        r"\bthe heart of the matter\b",
+        r"\bthe deeper (issue|question|problem|truth)\b",
+        r"\bis the (language|currency|architecture) of\b",
+        r"\bbecomes a trap\b",
+        r"(^|[.!?]\s+)fundamentally,",
+        # arguing with no one
+        r"\bi'?m not (saying|arguing)\b",
+        r"\bto be clear\b",
+        r"\bdon'?t get me wrong\b",
+        r"\bthis (is not|isn'?t) (mainly |just |only )?(about|to say)\b",
+        r"\bsome (might|may|would|will) (say|argue|object)\b",
+        r"\bone might be tempted\b",
+        r"\ba tempting approach\b",
+        r"\byou might think\b",
+        r"\bit would be easy to\b",
+    ],
     # ---------- Russian ----------
     "RU: пафос и значимость": [
         r"\bигра\w*\s+(ключев|важн|решающ|значим|огромн|центральн)\w*\s+рол\w*",
@@ -195,6 +233,37 @@ PATTERNS = {
         r"\b(в заключение|подводя итог\w*|таким образом|в конечном (сч[её]те|итоге)|в целом)\b",
         r"\bбудущее за\b",
         r"\bглавное\s+[—–-]\s+помнить\b",
+    ],
+    "RU: постановка": [
+        # концовки-удары
+        r"\bвдумайтесь\b",
+        r"\bи это главное\b",
+        r"\bвот и вс[её]\b",
+        r"\bи точка\b",
+        r"\bвот (в ч[её]м|где) (суть|дело|разница|фокус)\b",
+        r"\bэто и есть\b",
+        r"\bважно одно\b",
+        # разгон перед мыслью
+        r"\bдело в том, что\b",
+        r"\bскажу (честно|прямо|сразу)\b",
+        r"\bбудем честны\b",
+        r"\bдавайте начистоту\b",
+        r"\bзнакомая (сцена|ситуация|картина)\b",
+        r"\bвот в ч[её]м (штука|фишка|загвоздка)\b",
+        r"\bсамое (интересное|важное|главное) (в том|здесь|тут|дальше)\b",
+        # псевдоглубина
+        r"\bпо сути,? вопрос в том\b",
+        r"\bпо большому сч[её]ту\b",
+        r"\bесли копнуть глубже\b",
+        r"\bэто (не инструмент|не техника|не метод), а\b",
+        r"[—–-]\s*это язык\b",
+        # спор с воображаемым оппонентом
+        r"\bя не (говорю|утверждаю), что\b",
+        r"\bкто-то (возразит|скажет|спросит)\b",
+        r"\bможно (было бы )?возразить\b",
+        r"\bне поймите (меня )?неправильно\b",
+        r"\bречь не о том\b",
+        r"\bэто не (значит|означает), что\b",
     ],
     # ---------- Both ----------
     "Placeholders and AI artifacts": [
@@ -335,6 +404,23 @@ def typography(text, lines):
     return notes, russian, words
 
 
+def repeated_openings(text):
+    """Words that open three or more consecutive sentences (lists and headings skipped)."""
+    body = "\n".join(l for l in text.splitlines()
+                     if l.strip() and not re.match(r"^\s*(#|[-*•|]|\d+[.)])", l))
+    sentences = [s for s in re.split(r"(?<=[.!?…])\s+", body) if s.strip()]
+    openers = []
+    for sent in sentences:
+        m = re.match(r"\W*(\w+)", sent)
+        openers.append(m.group(1) if m else "")
+    found, run = [], 1
+    for prev, cur in zip(openers, openers[1:]):
+        run = run + 1 if cur and cur.lower() == prev.lower() else 1
+        if run == 3 and cur not in found:
+            found.append(cur)
+    return found
+
+
 def rhythm(text):
     body = "\n".join(l for l in text.splitlines()
                      if l.strip() and not re.match(r"^\s*(#|[-*•|]|\d+[.)])", l))
@@ -371,6 +457,9 @@ def report(name, text):
     r = rhythm(text)
     if r:
         print(f"\nRhythm: {r}")
+    ro = repeated_openings(text)
+    if ro:
+        print(f"\nRepeated openings (3+ sentences in a row start the same way): {', '.join(ro)}")
     print(f"\nTotal pattern hits: {total} ({total * 1000 / max(words, 1):.1f} per 1000 words). "
           "Hits are candidates; judge each in context.\n")
 
