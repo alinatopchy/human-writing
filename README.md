@@ -40,7 +40,7 @@ git clone https://github.com/alinatopchy/human-writing.git ~/.claude/skills/huma
 
 Either way the skill is picked up whenever a task involves writing a document; you can also call it with `/human-writing`.
 
-**Claude.ai and Claude Desktop.** Download the repository as a ZIP (Code → Download ZIP) and upload it as a skill in Settings. The ZIP must contain `SKILL.md` at the top level, which this repository does.
+**Claude.ai and Claude Desktop.** Download `human-writing.zip` from the [latest release](https://github.com/alinatopchy/human-writing/releases/latest) and upload it in Customize → Skills (the "+" button → Create skill → Upload a skill). The archive contains one folder, `human-writing`, with `SKILL.md` inside, which is the layout claude.ai expects. GitHub's "Download ZIP" button wraps the files in a folder with a different name and does not match that layout.
 
 **Other agents.** Any agent that reads skills from a folder with a `SKILL.md` can use this one. Put the folder where that agent looks for skills.
 
